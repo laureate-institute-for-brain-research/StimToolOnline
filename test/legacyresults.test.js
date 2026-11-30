@@ -395,6 +395,32 @@ test('legacy save routes get the small body limit before the 100 MB parsers', as
   t.end()
 })
 
+test('whole-file legacy saves never truncate or replace an existing result file', async (t) => {
+  const victims = [
+    [ctFile('SYN_VICTIM', 2), '/saveChickenTask/?study=wave3&session=2&mkturk_id=SYN_VICTIM&task=ct&version=1', /^wave3-CT-SYN_VICTIM-T2-[0-9a-f]{8}\.csv$/],
+    [path.join(tasksDir, 'wave3-DP-SYN_VICTIM-T2.csv'), '/saveDPTask/?study=wave3&session=2&mkturk_id=SYN_VICTIM&task=dp', /^wave3-DP-SYN_VICTIM-T2-[0-9a-f]{8}\.csv$/]
+  ]
+  for (const [file] of victims) fs.writeFileSync(file, 'original,synthetic\n1,SYNTH\n')
+  const before = new Set(fs.readdirSync(tasksDir))
+  for (const [file, route, suffixed] of victims) {
+    const original = fs.readFileSync(file)
+    for (const content of ['', 'main,1,FORGED\n']) await post(plain, route, { content })
+    await sleep(300)
+    t.ok(fs.readFileSync(file).equals(original), `${path.basename(file)} byte-identical`)
+    const added = fs.readdirSync(tasksDir).filter((f) => !before.has(f) && suffixed.test(f))
+    t.equal(added.length, 2, `${route.split('?')[0]}: each save got a new, suffixed file`)
+    for (const f of added) before.add(f)
+  }
+  // /saveSurvey uses the same write; its file must survive too
+  const survey = surveyFile('phq', 'SYN_VICTIM', 2)
+  fs.writeFileSync(survey, 'original\n')
+  await post(plain, '/saveSurvey/?study=wave3&session=2&mkturk_id=SYN_VICTIM&survey=phq', { phq_1: 'FORGED' })
+  await sleep(300)
+  t.equal(fs.readFileSync(survey, 'utf8'), 'original\n', 'survey file byte-identical')
+  t.deepEqual(escaped, [], 'nothing thrown outside Express')
+  t.end()
+})
+
 test('append routes refuse unsafe identifiers and stop growing a full file', async (t) => {
   const row = [{ trial_index: 1, trial_type: 'synth', trial_number: 1, test_part: 'test', result: 'ok', time_elapsed: 10, rt: 5, key_press: 1, outcome: 'x', points: 0 }]
   const full = path.join(tasksDir, 'wave3-GT-SYN_FULL-T1.csv')

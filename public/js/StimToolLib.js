@@ -66,6 +66,14 @@ function csvJSON(csv){
 }
 
 /**
+ * Random token, the same for every save from this page load. The server lets a run update
+ * only the result file that its own token created.
+ */
+var STIMTOOL_SAVE_TOKEN = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), function (b) {
+    return ('0' + b.toString(16)).slice(-2)
+}).join('')
+
+/**
  * Save the current trial to file on the server
  */
 function saveData(){
@@ -77,7 +85,8 @@ function saveData(){
         url: '/save',
         data: {
             "trials_data": trial_data,
-            "expInfo": expInfo
+            "expInfo": expInfo,
+            "save_token": STIMTOOL_SAVE_TOKEN
         },
         dataType: 'JSON',
         success:function(data) {

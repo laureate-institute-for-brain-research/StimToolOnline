@@ -2,6 +2,7 @@
 const fs = require('fs')
 const url = require('url')
 const path = require('path');
+const crypto = require('crypto')
 
 // eslint-disable-next-line no-unused-vars
 const models = require('./models')
@@ -146,18 +147,15 @@ module.exports = function (app, options = {}) {
       filename = 'data/' + study + '/surveys/' + study + '-SURVEY-' + survey + '-' + mturkId + '-T' + session + '-' + q.subsesssion + '.csv'
     }
 
-    fs.writeFile(filename, outputString, (err) => {
-      // throws an error, you could also catch it here
-      if (err) {
-        logger.error('err', err)
-      }
+    writeNewFile(filename, suffixedPath(filename), outputString, (err, outputPath) => {
+      if (err) return logger.error(err, 'could not save survey data')
       // success case, the file was saved
       // console.log('File saved!');
       logger.info('file saved')
 
       // Copy the data to a shared folder in root to be accessed by other uses in the VM
-      // This is done after writing the file
-      fs.copyFile(filename, '/var/node_data/' + filename, (err) => {
+      // This is done after writing the file (never over an existing copy)
+      fs.copyFile(outputPath, '/var/node_data/' + outputPath, fs.constants.COPYFILE_EXCL, (err) => {
         if (err) {
           logger.error('could not copy', err)
           // throw err;
@@ -207,12 +205,12 @@ module.exports = function (app, options = {}) {
 
     // Write to File on current server
     const filename = 'data/' + study + '/tasks/' + study + '-DP-' + mturkId + '-' + 'T' + session + '.csv'
-    fs.writeFile(filename, head1 + head2 + content, (err) => {
+    writeNewFile(filename, suffixedPath(filename), head1 + head2 + content, (err, outputPath) => {
       if (err) return logger.error(err, 'could not save DP task data')
-      console.log(filename + ' DP saved!')
+      console.log(outputPath + ' DP saved!')
       // Copy the data to a shared folder in root to be accessed by other uses in the VM
-      // This is done after writing the file
-      fs.copyFile(filename, '/var/node_data/' + filename, (err) => {
+      // This is done after writing the file (never over an existing copy)
+      fs.copyFile(outputPath, '/var/node_data/' + outputPath, fs.constants.COPYFILE_EXCL, (err) => {
         if (err) {
           logger.error(err, 'could not copy DP task data')
         } else {
@@ -340,7 +338,7 @@ module.exports = function (app, options = {}) {
     const head2 = 'trial_type,trial_number,block_num,egg_x_position,egg_y_position,absolute_time_sec,response_time_sec,response,current_chicken,next_chicken,correct,points,left_chicken_x_position,left_chicken_y_position,right_chicken_x_position,right_chicken_y_position,give_feedback\n'
 
     const filename = 'data/' + study + '/tasks/' + study + '-CT-' + mturkId + '-' + 'T' + session + '.csv'
-    fs.writeFile(filename, head1 + head2 + content, (err) => {
+    writeNewFile(filename, suffixedPath(filename), head1 + head2 + content, (err) => {
       if (err) return logger.error(err, 'could not save Chicken Task data')
       console.log('Saved Chicken Task Data!')
     })
@@ -1132,8 +1130,15 @@ module.exports = function (app, options = {}) {
     sendHtmlFile(res, next, page('completed.html'))
   }
 
+  // nextPath for writeNewFile: 'dir/name.csv' -> 'dir/name-<random hex>.csv'
+  function suffixedPath (filename) {
+    return () => filename.replace(/(\.csv)?$/, '-' + crypto.randomBytes(4).toString('hex') + '$1')
+  }
+
   // Creates a new file without replacing an existing one. On a name clash it retries with
   // nextPath() a bounded number of times. done(err, writtenPath)
+  // The legacy save routes take no login and build their file names from guessable request
+  // values, so a second save under the same name must never truncate the first one.
   function writeNewFile (firstPath, nextPath, content, done) {
     let attempts = 0
     const attempt = (p) => fs.writeFile(p, content, { flag: 'wx' }, (err) => {

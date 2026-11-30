@@ -4,6 +4,8 @@
 // The save routes take no login and the score routes are staff-only, but neither trusts the request:
 //   - a save writes only when the study already has its data directory, every name in the file
 //     path is a single safe path component, and the content is no bigger than a real export;
+//   - a save that writes a whole file (/saveSurvey, /saveDPTask, /saveChickenTask) never replaces
+//     an existing one: on a name clash it creates a new file with a random suffix;
 //   - the request body for these routes is capped well below the global 100 MB limit;
 //   - a score read checks the file size before reading, never reads more than MAX_FILE_BYTES,
 //     and splits at most MAX_ROWS lines into at most MAX_CELLS cells each. So one request costs

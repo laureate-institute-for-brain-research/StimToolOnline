@@ -98,6 +98,10 @@ app.use(bodyParser.json({
 
 app.use(expressSanitizer()); // use for sanitizing data
 
+// Gives each browser its save-session cookie when it loads a page: POST /save updates only the
+// result files that this cookie (or the page's save_token) created. See datasave.js.
+app.use(require('./datasave').saveSessionMiddleware())
+
 app.use(express.static('public'));
 
 // Directory listing of data/ (file names carry subject IDs, e.g. data/CANON/state/<subject>.json):
