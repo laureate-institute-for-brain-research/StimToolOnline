@@ -433,13 +433,17 @@ test('/save: a request crafted to equal a /savecoop file name never touches that
   t.equal([crafted.task, crafted.participant, crafted.session, crafted.date].join('_') + '.csv', coopName, 'crafted name matches')
   await post(server, '/save', { trials_data: [{ trial: 1, response: 'FORGED' }], expInfo: crafted })
   await post(server, '/save', { trials_data: [{ trial: 1, response: 'FORGED' }], expInfo: crafted }, saveCookie(token()))
-  // Even the coop run's own token, replayed on /save, is a different (per-route) owner
+  // Even the coop run's own token, replayed on /save, is a different (per-route) owner.
+  // Sent as body token and then as cookie, it is one /save owner: the second request
+  // updates the file the first one created, never the coop file.
   await post(server, '/save', { trials_data: [{ trial: 1, response: 'FORGED' }], expInfo: crafted, save_token: coopToken })
   await post(server, '/save', { trials_data: [{ trial: 1, response: 'FORGED' }], expInfo: crafted }, saveCookie(coopToken))
 
   const after = snapshot()
   for (const f of Object.keys(before)) t.equal(after[f], before[f], `${path.relative(scratch, f)} byte-identical`)
-  t.equal(created(before).length, 4, 'each crafted request got its own new file')
+  const crafts = created(before)
+  t.equal(crafts.length, 3, 'three distinct owners, three new files')
+  for (const f of crafts) t.ok(/_[0-9a-f]{8}\.csv$/.test(f), `${path.basename(f)} is a new suffixed file`)
 
   // And the reverse: a /save run's file is not reachable through /savecoop
   clearResults()

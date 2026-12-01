@@ -164,22 +164,31 @@ function toCsv (data) {
 }
 
 function createResultWriter () {
-  // `${scope}\0${dir}\0${name}\0${sha256(token)}` -> { file, id (dev:ino), queue, expires }
+  // `${scope}\0${dir}\0${name}\0${sha256(token)}` -> { file, queue, expires }
   const runs = new Map()
+  // file path -> the run that created the file now at that path. Every file these routes
+  // create goes through createExclusive, which updates this. So if a run's file is removed
+  // and the name is created again (by another run, or by a request without a token), the
+  // old run no longer owns the name. (File identity such as dev:ino cannot be used: Linux
+  // reuses a freed inode number at once, and network mounts may not keep it stable.)
+  const owners = new Map()
+
+  function release (run) {
+    if (run.file !== null && owners.get(run.file) === run) owners.delete(run.file)
+  }
 
   function prune (now) {
-    for (const [key, run] of runs) if (run.expires < now) runs.delete(key)
+    for (const [key, run] of runs) {
+      if (run.expires < now) {
+        release(run)
+        runs.delete(key)
+      }
+    }
   }
 
-  // Identity of an open file. The same name can later hold a different file (deleted and
-  // created again by another run); a run may only ever rewrite the file it created.
-  async function fileId (fh) {
-    const st = await fh.stat({ bigint: true })
-    return `${st.dev}:${st.ino}`
-  }
-
-  // Creates a new file. Never opens an existing one. Returns { file, id }.
-  async function createExclusiveWithId (dir, base, ext, content) {
+  // Creates a new file. Never opens an existing one. The new file belongs to `run` (or to
+  // no run at all when run is null).
+  async function createExclusive (dir, base, ext, content, run = null) {
     for (let i = 0; i < CREATE_ATTEMPTS; i++) {
       const name = i === 0 ? base + ext : `${base}_${randomSuffix()}${ext}`
       const file = targetInside(dir, name)
@@ -190,9 +199,12 @@ function createResultWriter () {
         if (err.code !== 'EEXIST') throw err
         continue
       }
+      // Claimed as soon as it exists, before any other write can be scheduled
+      if (run) owners.set(file, run)
+      else owners.delete(file)
       try {
         await fh.writeFile(content)
-        return { file, id: await fileId(fh) }
+        return file
       } finally {
         await fh.close()
       }
@@ -200,13 +212,10 @@ function createResultWriter () {
     throw new Error(`no free file name for ${base}${ext} in ${dir}`)
   }
 
-  async function createExclusive (dir, base, ext, content) {
-    return (await createExclusiveWithId(dir, base, ext, content)).file
-  }
-
-  // Replaces the content of the run's file, but only while that name still holds the very
-  // file the run created. Never creates a file. Returns false if it is gone or replaced.
+  // Replaces the content of the run's file, but only while the run still owns that name.
+  // Never creates a file. Returns false if the file is gone or the name belongs to another run.
   async function rewriteOwned (dir, run, content) {
+    if (owners.get(run.file) !== run) return false
     let fh
     try {
       fh = await fs.promises.open(targetInside(dir, path.basename(run.file)), 'r+')
@@ -215,7 +224,7 @@ function createResultWriter () {
       throw err
     }
     try {
-      if ((await fileId(fh)) !== run.id) return false
+      if (owners.get(run.file) !== run) return false // claimed by another run meanwhile
       await fh.truncate(0)
       await fh.writeFile(content)
       return true
@@ -234,16 +243,22 @@ function createResultWriter () {
     const now = Date.now()
     let run = runs.get(key)
     if (!run || run.expires < now) {
+      if (run) {
+        release(run)
+        runs.delete(key)
+      }
       if (runs.size >= MAX_TRACKED_RUNS) prune(now)
       if (runs.size >= MAX_TRACKED_RUNS) return createExclusive(dir, base, ext, content)
-      run = { file: null, id: null, queue: Promise.resolve() }
+      run = { file: null, queue: Promise.resolve() }
       runs.set(key, run)
     }
     run.expires = now + RUN_TTL_MS
     const result = run.queue.then(async () => {
-      // First save, or the run's file was removed or replaced: start a new file
+      // First save, or the run's file was removed or its name now belongs to another run:
+      // start a new file
       if (run.file === null || !(await rewriteOwned(dir, run, content))) {
-        Object.assign(run, await createExclusiveWithId(dir, base, ext, content))
+        release(run)
+        run.file = await createExclusive(dir, base, ext, content, run)
       }
       return run.file
     })
