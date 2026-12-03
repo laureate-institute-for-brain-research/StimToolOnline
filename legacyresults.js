@@ -6,7 +6,7 @@
 //     path is a single safe path component, and the content is no bigger than a real export;
 //   - a save that writes a whole file (/saveSurvey, /saveDPTask, /saveChickenTask) never replaces
 //     an existing one: on a name clash it creates a new file with a random suffix;
-//   - the request body for these routes is capped well below the global 100 MB limit;
+//   - the request body for these routes has its own small limit (see saveBodyParsers);
 //   - a score read checks the file size before reading, never reads more than MAX_FILE_BYTES,
 //     and splits at most MAX_ROWS lines into at most MAX_CELLS cells each. So one request costs
 //     a fixed amount of time and memory however large the file on disk is.
@@ -41,12 +41,16 @@ class LegacyInputError extends Error {
 
 const tooLarge = (what) => new LegacyInputError(413, `${what} too large`)
 
-// Body parsers with a small limit, mounted on SAVE_PATHS before the global parsers.
-// body-parser skips a request whose body is already parsed, so the global 100 MB parsers never
-// see these routes; an oversized body is refused with 413 before it is buffered.
+// Body parsers for SAVE_PATHS, mounted before every other parser (bodyparsers.js): body-parser
+// skips a request whose body is already parsed, so these limits are the only ones applied here.
+// An oversized body is refused with 413 before it is buffered.
+// The task clients post JSON; /saveSurvey's form fields are flat (question=answer, TRQ...=rt).
+// Few fields and a shallow depth keep qs's extended parser (quadratic in fields x depth) cheap;
+// deeper keys are refused with 400.
+const SAVE_FORM = { extended: true, parameterLimit: 1000, depth: 2, limit: MAX_BODY }
 function saveBodyParsers () {
   return [
-    bodyParser.urlencoded({ extended: true, parameterLimit: 10000, limit: MAX_BODY }),
+    bodyParser.urlencoded(SAVE_FORM),
     bodyParser.json({ limit: MAX_BODY })
   ]
 }
@@ -177,5 +181,6 @@ module.exports = {
   MAX_FILE_BYTES,
   MAX_ROWS,
   MAX_CELLS,
-  MAX_BODY
+  MAX_BODY,
+  SAVE_FORM
 }

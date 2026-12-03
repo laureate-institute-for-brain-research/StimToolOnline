@@ -5,7 +5,6 @@ require('dotenv').config();// Load environment variables
 var cors = require('cors')
 
 var express = require('express');
-var bodyParser = require('body-parser');
 var path = require('path');
 
 var mysql = require('mysql2');
@@ -78,23 +77,9 @@ var models = require('./models')
 // });
 
 
-// Legacy result-saving routes (api.js) get a small body limit. Registered first: body-parser
-// skips a body that is already parsed, so the 100 MB parsers below never handle these routes.
-var legacyResults = require('./legacyresults.js')
-app.use(legacyResults.SAVE_PATHS, legacyResults.saveBodyParsers())
-
-// parse application/x-www-form-urlencoded
-app.use(bodyParser.urlencoded({
-    extended: true,
-    parameterLimit: 1000000, // experiment with this parameter and tweak
-    limit: '100mb'
-}))
-
-app.use(bodyParser.json({
-    limit: '100mb',
-    extended: true
-
-}));
+// Form and JSON body parsers. Small limits on every path; only the result and audio save routes
+// accept large bodies. See bodyparsers.js.
+require('./bodyparsers.js').registerBodyParsers(app)
 
 app.use(expressSanitizer()); // use for sanitizing data
 

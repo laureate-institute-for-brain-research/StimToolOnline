@@ -9,11 +9,11 @@
   "dependencies": {
     "@mysql/xdevapi": "^8.0.35",
     "basic-auth": "^2.0.1",
-    "body-parser": "^1.20.2",
+    "body-parser": "^1.20.3",
     "cloudinary": "^2.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
-    "express": "^4.18.3",
+    "express": "^4.21.2",
     "express-handlebars": "^7.1.2",
     "express-pino-logger": "^5.0.0",
     "express-sanitizer": "^1.0.6",
@@ -45,7 +45,7 @@
     "minimist": "1.2.6"
   },
   "scripts": {
-    "test": "tape test/hitlog.test.js test/datasave.test.js test/studylink.test.js test/canonmemory.test.js test/pages.test.js test/legacyresults.test.js"
+    "test": "tape test/hitlog.test.js test/datasave.test.js test/studylink.test.js test/canonmemory.test.js test/pages.test.js test/legacyresults.test.js test/bodyparsers.test.js"
   },
   "repository": {
     "type": "git",
