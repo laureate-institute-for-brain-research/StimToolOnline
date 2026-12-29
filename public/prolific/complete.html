@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Completed</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+  </head>
+  <!-- Last step of CANON_Prolific_T1/T2.json: ?cc=<Prolific completion code>, set in those files -->
+  <body>
+    <div class="container text-center" style="max-width: 640px; margin-top: 60px;">
+      <p><img src="/images/logo.png" alt="Laureate Institute for Brain Research" style="max-width: 60%;"></p>
+      <h3>Thank you for your participation!</h3>
+      <p id="message">Your responses are saved. Please contact us through Prolific to have this session marked complete.</p>
+      <p id="back" style="display: none;"><a id="link" class="btn btn-success" href="#">Return to Prolific</a></p>
+    </div>
+    <script>
+      var code = new URLSearchParams(window.location.search).get('cc') || ''
+      // Prolific codes are letters and digits; the unset placeholder has underscores and is not sent
+      if (/^[A-Za-z0-9]+$/.test(code)) {
+        var url = 'https://app.prolific.com/submissions/complete?cc=' + code
+        document.getElementById('message').textContent = 'Your responses are saved. Returning you to Prolific. Your completion code is ' + code + '.'
+        document.getElementById('link').href = url
+        document.getElementById('back').style.display = 'block'
+        setTimeout(function () { window.location.replace(url) }, 3000)
+      }
+    </script>
+  </body>
+</html>

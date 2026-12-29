@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>LIBR | Tasks</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- the URL carries the Prolific ID: do not send it to other sites as the referrer -->
+    <meta name="referrer" content="same-origin">
+    <link rel="stylesheet" href="/css/bootstrap.min.css">
+  </head>
+  <!-- Entry page for CANON participants arriving from Prolific:
+       /prolific/?day=1&PROLIFIC_PID=...  (day=2 for the second visit). Logic: /js/prolific_landing.js -->
+  <body>
+    <div class="container" style="max-width: 640px; margin-top: 60px;">
+      <p class="text-center"><img src="/images/logo.png" alt="Laureate Institute for Brain Research" style="max-width: 60%;"></p>
+      <h3 id="title" class="text-center">Online StimTool</h3>
+      <div id="ready" style="display: none;">
+        <p>Your Prolific ID: <b id="pid"></b></p>
+        <p>Please use a computer with a keyboard, and finish the session in this browser without closing it.</p>
+        <p>By clicking <b>Begin</b> you agree to this statement:</p>
+        <p>"I will do this task truthfully and to the best of my ability. Any information I provide may be used for research. I also hereby certify that I am over 18 years of age."</p>
+        <p class="text-center"><button id="begin" type="button" class="btn btn-success">Begin</button></p>
+      </div>
+      <p id="message" role="alert"></p>
+    </div>
+    <script src="/js/prolific_landing.js"></script>
+  </body>
+</html>
