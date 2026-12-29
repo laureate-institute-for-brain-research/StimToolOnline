@@ -77,6 +77,124 @@
             z-index: 2000;
         }
 
+        /* modern.css 1.8.41 also has no rules for survey-core 1.12's popup scroll container, so a long list
+           (e.g. 195 countries) ran off the screen and could not be scrolled. These are 1.12's own layout rules. */
+        .sv-popup__container {
+            display: flex;
+            flex-direction: column;
+        }
+        .sv-popup__body-content {
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            max-height: 90vh;
+            min-height: 0;
+        }
+        .sv-popup__content {
+            display: flex;
+            flex-direction: column;
+            min-width: 100%;
+            height: 100%;
+            min-height: 0;
+            position: relative;
+        }
+        .sv-popup__scrolling-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+            overflow: auto;
+        }
+        .sv-list__container {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100%;
+            min-height: 0;
+        }
+        .sv-list {
+            overflow-y: auto;
+        }
+
+        /* The 1.12 dropdown control (typed search, hint, clear button): survey-core 1.12's modern-theme rules,
+           with the page's text colour (.sv-root-modern: modern.css, loaded later, sets display: block) */
+        .sv-root-modern .sv-dropdown {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .sv-dropdown input[readonly] {
+            pointer-events: none;
+        }
+        .sv-dropdown__value {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            min-height: 28px;
+            line-height: 28px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: inherit;
+        }
+        .sv-dropdown__value .sv-string-viewer,
+        .sv-dropdown__hint-prefix span,
+        .sv-dropdown__hint-suffix span {
+            line-height: 28px;
+            word-break: unset;
+        }
+        .sv-dropdown__hint-prefix {
+            flex-shrink: 0;
+            opacity: .5;
+        }
+        .sv-dropdown__hint-suffix {
+            display: flex;
+            opacity: .5;
+        }
+        .sv-dropdown_clean-button {
+            padding: 3px 12px;
+            margin: auto 0;
+        }
+        .sv-dropdown_clean-button-svg {
+            width: 12px;
+            height: 12px;
+        }
+        .sv-root-modern input.sv-dropdown__filter-string-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+            border: none;
+            outline: none;
+            box-shadow: none !important;
+            background-color: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            color: #969696;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            appearance: none;
+        }
+        .sv-list__empty-text {
+            padding: 8px 16px;
+        }
+        .sv-dropdown__filter-string-input::placeholder {
+            color: #969696;
+            opacity: .7;
+        }
+
+        /* Section headers shown at the size of the question text (WBA, SES) */
+        .canon-section-header {
+            font-size: 1.25em;
+        }
+
     </style>
     <title>Surveys</title>
     <meta charset="utf-8">
@@ -153,7 +271,7 @@
         {
           "type": "html",
           "name": "pdsq_intro",
-          "html": "<div>This form asks you about emotions, moods, thoughts, and behaviors. For each question, check the box in the &#x27;Yes&#x27; column if it describes how you have been acting, feeling, or thinking. If the item does not apply to you, check the box in the &#x27;No&#x27; column. Please answer every question.</div>"
+          "html": "<div>This form asks you about emotions, moods, thoughts, and behaviors. For each question, select &#x27;Yes&#x27; if it describes how you have been acting, feeling, or thinking. If the item does not apply to you, select &#x27;No&#x27;. Please answer every question unless it says you may leave it blank.</div>"
         },
         {
           "type": "html",
@@ -182,7 +300,7 @@
             },
             {
               "value": "pdsq_2",
-              "text": "2. ... did you feel sad or depressed for most of the day, nearly every day?"
+              "text": "2. ...did you feel sad or depressed for most of the day, nearly every day?"
             },
             {
               "value": "pdsq_3",
@@ -198,7 +316,7 @@
             },
             {
               "value": "pdsq_6",
-              "text": "6. ... was your appetite significantly greater than usual every day?"
+              "text": "6. ...was your appetite significantly greater than usual every day?"
             },
             {
               "value": "pdsq_7",
@@ -251,7 +369,7 @@
             },
             {
               "value": "pdsq_13",
-              "text": "13. ... did you feel like a failure nearly every day?"
+              "text": "13. ...did you feel like a failure nearly every day?"
             },
             {
               "value": "pdsq_14",
@@ -260,7 +378,27 @@
             {
               "value": "pdsq_15",
               "text": "15. ...was decision making more difficult than normal nearly every day?"
+            }
+          ],
+          "isAllRowRequired": true,
+          "isRequired": true
+        },
+        {
+          "type": "matrix",
+          "name": "__matrix_pdsq_22",
+          "titleLocation": "hidden",
+          "title": " ",
+          "columns": [
+            {
+              "value": 1,
+              "text": "Yes"
             },
+            {
+              "value": 0,
+              "text": "No"
+            }
+          ],
+          "rows": [
             {
               "value": "pdsq_22",
               "text": "22. Have you ever experienced a traumatic event such as combat, rape, assault, sexual abuse, or any other extremely upsetting event?"
@@ -312,7 +450,7 @@
             },
             {
               "value": "pdsq_28",
-              "text": "28. ... did you try to block out thoughts or feelings related to a traumatic event?"
+              "text": "28. ...did you try to block out thoughts or feelings related to a traumatic event?"
             },
             {
               "value": "pdsq_29",
@@ -409,7 +547,7 @@
             },
             {
               "value": "pdsq_46",
-              "text": "46. ... was your weight, or the shape of your body, one of the most important things that affected your opinion of yourself?"
+              "text": "46. ...was your weight, or the shape of your body, one of the most important things that affected your opinion of yourself?"
             }
           ],
           "isAllRowRequired": true,
@@ -418,7 +556,7 @@
         {
           "type": "html",
           "name": "pdsq_47__header",
-          "html": "<div>DURING THE PAST 2 WEEKS</div>"
+          "html": "<div>DURING THE PAST 2 WEEKS...</div>"
         },
         {
           "type": "matrix",
@@ -471,7 +609,7 @@
         {
           "type": "html",
           "name": "pdsq_54__header",
-          "html": "<div>DURING THE PAST 2 WEEKS..</div>"
+          "html": "<div>DURING THE PAST 2 WEEKS...</div>"
         },
         {
           "type": "matrix",
@@ -599,7 +737,7 @@
         {
           "type": "checkbox",
           "name": "pdsq_69",
-          "title": "69. ...did any of the following make you feel fearful, anxious, or nervous because you were afraid",
+          "title": "69. ...did any of the following make you feel fearful, anxious, or nervous because you were afraid you would have an anxiety attack in the situation? (leave blank if none apply)",
           "choices": [
             {
               "value": 1,
@@ -633,8 +771,7 @@
               "value": 8,
               "text": "h. being in wide open spaces (like a park)"
             }
-          ],
-          "isRequired": true
+          ]
         },
         {
           "type": "radiogroup",
@@ -718,7 +855,7 @@
         {
           "type": "checkbox",
           "name": "pdsq_77",
-          "title": "77. ...did you worry a lot about doing or saying something to embarrass yourself in any of the following situations?",
+          "title": "77. ...did you worry a lot about doing or saying something to embarrass yourself in any of the following situations? (leave blank if none apply)",
           "choices": [
             {
               "value": 1,
@@ -752,8 +889,7 @@
               "value": 8,
               "text": "h. parties or other social gatherings"
             }
-          ],
-          "isRequired": true
+          ]
         },
         {
           "type": "radiogroup",
@@ -1052,6 +1188,39 @@
 
         window.survey = new Survey.Model(json);
 
+        // REDCap autocomplete dropdowns (long lists such as countries): no options are listed until a few
+        // letters are typed; then the options containing them are listed.
+        var AUTOCOMPLETE = [];
+        var AUTOCOMPLETE_MIN_LETTERS = 2;
+        survey.onChoicesSearch.add(function (sender, options) {
+            if (AUTOCOMPLETE.indexOf(options.question.name) < 0) return;
+            var tooShort = (options.filter || '').trim().length < AUTOCOMPLETE_MIN_LETTERS;
+            if (tooShort) options.filteredChoices = [];
+            var list = options.question.dropdownListModel && options.question.dropdownListModel.listModel;
+            if (list) {
+                var message = tooShort ? 'Type at least ' + AUTOCOMPLETE_MIN_LETTERS + ' letters to see matching options' : 'No matching options';
+                Object.defineProperty(list, 'emptyMessage', { configurable: true, get: function () { return message; } });
+            }
+        });
+
+        // Checkbox options that cannot be combined with others (e.g. "Don't know", "Prefer not to answer"): ticking
+        // one of them clears the other options; ticking another option clears it.
+        var EXCLUSIVE = {};
+        var exclusiveBefore = {};
+        survey.onValueChanged.add(function (sender, options) {
+            var only = EXCLUSIVE[options.name];
+            if (!only) return;
+            var now = Array.isArray(options.value) ? options.value : [];
+            var before = exclusiveBefore[options.name] || [];
+            var added = now.filter(function (x) { return before.indexOf(x) < 0; });
+            var addedOnly = added.filter(function (x) { return only.indexOf(x) >= 0; });
+            var next = now;
+            if (addedOnly.length) next = [addedOnly[addedOnly.length - 1]];
+            else if (added.length) next = now.filter(function (x) { return only.indexOf(x) < 0; });
+            exclusiveBefore[options.name] = next;
+            if (next.length !== now.length) sender.setValue(options.name, next);
+        });
+
         // Labels may hold line breaks (multi-line REDCap labels); show them, escaping everything else
         survey.onTextMarkdown.add(function (sender, options) {
             if (options.text.indexOf('\n') < 0) return;
@@ -1073,6 +1242,10 @@
         function S() {
             var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
             return n.length ? n.reduce(function (a, b) { return a + b; }, 0) : NaN;
+        }
+        function M() {   // REDCap mean(): mean of the values given, ignoring blanks
+            var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
+            return n.length ? n.reduce(function (a, b) { return a + b; }, 0) / n.length : NaN;
         }
         function IF(c, a, b) { return c ? a : b; }
         function C() {

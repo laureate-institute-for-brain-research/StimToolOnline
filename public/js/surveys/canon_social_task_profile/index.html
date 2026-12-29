@@ -77,6 +77,124 @@
             z-index: 2000;
         }
 
+        /* modern.css 1.8.41 also has no rules for survey-core 1.12's popup scroll container, so a long list
+           (e.g. 195 countries) ran off the screen and could not be scrolled. These are 1.12's own layout rules. */
+        .sv-popup__container {
+            display: flex;
+            flex-direction: column;
+        }
+        .sv-popup__body-content {
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            max-height: 90vh;
+            min-height: 0;
+        }
+        .sv-popup__content {
+            display: flex;
+            flex-direction: column;
+            min-width: 100%;
+            height: 100%;
+            min-height: 0;
+            position: relative;
+        }
+        .sv-popup__scrolling-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+            overflow: auto;
+        }
+        .sv-list__container {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100%;
+            min-height: 0;
+        }
+        .sv-list {
+            overflow-y: auto;
+        }
+
+        /* The 1.12 dropdown control (typed search, hint, clear button): survey-core 1.12's modern-theme rules,
+           with the page's text colour (.sv-root-modern: modern.css, loaded later, sets display: block) */
+        .sv-root-modern .sv-dropdown {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .sv-dropdown input[readonly] {
+            pointer-events: none;
+        }
+        .sv-dropdown__value {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            min-height: 28px;
+            line-height: 28px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: inherit;
+        }
+        .sv-dropdown__value .sv-string-viewer,
+        .sv-dropdown__hint-prefix span,
+        .sv-dropdown__hint-suffix span {
+            line-height: 28px;
+            word-break: unset;
+        }
+        .sv-dropdown__hint-prefix {
+            flex-shrink: 0;
+            opacity: .5;
+        }
+        .sv-dropdown__hint-suffix {
+            display: flex;
+            opacity: .5;
+        }
+        .sv-dropdown_clean-button {
+            padding: 3px 12px;
+            margin: auto 0;
+        }
+        .sv-dropdown_clean-button-svg {
+            width: 12px;
+            height: 12px;
+        }
+        .sv-root-modern input.sv-dropdown__filter-string-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+            border: none;
+            outline: none;
+            box-shadow: none !important;
+            background-color: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            color: #969696;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            appearance: none;
+        }
+        .sv-list__empty-text {
+            padding: 8px 16px;
+        }
+        .sv-dropdown__filter-string-input::placeholder {
+            color: #969696;
+            opacity: .7;
+        }
+
+        /* Section headers shown at the size of the question text (WBA, SES) */
+        .canon-section-header {
+            font-size: 1.25em;
+        }
+
     </style>
     <title>Surveys</title>
     <meta charset="utf-8">
@@ -153,37 +271,72 @@
         {
           "type": "html",
           "name": "socialtask_instructions",
-          "html": "<div>Instructions and Questions: &quot;Create Your Profile&quot; You are now going to create a profile about yourself. You will create your profile via this online platform, so that we can show it to other people taking part in the study. These people are men and women between the ages of 18 and 50. They will be asked what they think about you. They can choose to like or dislike you. This is how they are asked to make their decision: “Do you like this person? Do you think you could be friends with them in real life? Or do you think this person is boring and are you not interested in getting to know them any better? Press the &#x27;like&#x27; button, if you think you could be friends with this person in real life. Press the &#x27;dislike&#x27; button if you are not interested in getting to know them.” Your profile will be made up of your answers to 5 personal questions. Together they will give others a good idea about who you are. Please answer each question thoughtfully and honestly in roughly 2–3 sentences. Take the time to answer, because this is the only information that others will have to judge you. Questions: 1. If we asked your friends and family about your best qualities, what might they say? 2. And what would they say were your worst qualities? 3. What are you most afraid of? 4. My favorite things in life are: 5. I really dislike people who (for example people who are lazy, mean to others, or make annoying noises when they eat)</div>"
+          "html": "<p><b>Create Your Profile</b></p><p>You are now going to create a profile about yourself. You will create your profile via this online platform, so that we can show it to other people taking part in the study. These people are men and women between the ages of 18 and 50. They will be asked what they think about you. They can choose to like or dislike you.</p><p>This is how they are asked to make their decision: “Do you like this person? Do you think you could be friends with them in real life? Or do you think this person is boring, and you are not interested in getting to know them any better? Press the 'like' button if you think you could be friends with this person in real life. Press the 'dislike' button if you are not interested in getting to know them.”</p><p>Your profile will be made up of your answers to the 5 personal questions below. Together they will give others a good idea about who you are. Please answer each question thoughtfully and honestly in roughly 2–3 sentences. Take the time to answer, because this is the only information that others will have to judge you.</p>"
         },
         {
           "type": "comment",
           "name": "socialtask_1",
           "title": "1. If we asked your friends and family about your best qualities, what might they say?",
-          "isRequired": true
+          "isRequired": true,
+          "validators": [
+            {
+              "type": "text",
+              "minLength": 20,
+              "text": "Please answer in roughly 2–3 sentences."
+            }
+          ]
         },
         {
           "type": "comment",
           "name": "socialtask_2",
           "title": "2. And what would they say were your worst qualities?",
-          "isRequired": true
+          "isRequired": true,
+          "validators": [
+            {
+              "type": "text",
+              "minLength": 20,
+              "text": "Please answer in roughly 2–3 sentences."
+            }
+          ]
         },
         {
           "type": "comment",
           "name": "socialtask_3",
           "title": "3. What are you most afraid of?",
-          "isRequired": true
+          "isRequired": true,
+          "validators": [
+            {
+              "type": "text",
+              "minLength": 20,
+              "text": "Please answer in roughly 2–3 sentences."
+            }
+          ]
         },
         {
           "type": "comment",
           "name": "socialtask_4",
           "title": "4. My favorite things in life are:",
-          "isRequired": true
+          "isRequired": true,
+          "validators": [
+            {
+              "type": "text",
+              "minLength": 20,
+              "text": "Please answer in roughly 2–3 sentences."
+            }
+          ]
         },
         {
           "type": "comment",
           "name": "socialtask_5",
           "title": "5. I really dislike people who (for example people who are lazy, mean to others, or make annoying noises when they eat)",
-          "isRequired": true
+          "isRequired": true,
+          "validators": [
+            {
+              "type": "text",
+              "minLength": 20,
+              "text": "Please answer in roughly 2–3 sentences."
+            }
+          ]
         }
       ]
     }
@@ -194,6 +347,39 @@
         var COLUMNS = [["socialtask_1", "value", null], ["socialtask_2", "value", null], ["socialtask_3", "value", null], ["socialtask_4", "value", null], ["socialtask_5", "value", null]];
 
         window.survey = new Survey.Model(json);
+
+        // REDCap autocomplete dropdowns (long lists such as countries): no options are listed until a few
+        // letters are typed; then the options containing them are listed.
+        var AUTOCOMPLETE = [];
+        var AUTOCOMPLETE_MIN_LETTERS = 2;
+        survey.onChoicesSearch.add(function (sender, options) {
+            if (AUTOCOMPLETE.indexOf(options.question.name) < 0) return;
+            var tooShort = (options.filter || '').trim().length < AUTOCOMPLETE_MIN_LETTERS;
+            if (tooShort) options.filteredChoices = [];
+            var list = options.question.dropdownListModel && options.question.dropdownListModel.listModel;
+            if (list) {
+                var message = tooShort ? 'Type at least ' + AUTOCOMPLETE_MIN_LETTERS + ' letters to see matching options' : 'No matching options';
+                Object.defineProperty(list, 'emptyMessage', { configurable: true, get: function () { return message; } });
+            }
+        });
+
+        // Checkbox options that cannot be combined with others (e.g. "Don't know", "Prefer not to answer"): ticking
+        // one of them clears the other options; ticking another option clears it.
+        var EXCLUSIVE = {};
+        var exclusiveBefore = {};
+        survey.onValueChanged.add(function (sender, options) {
+            var only = EXCLUSIVE[options.name];
+            if (!only) return;
+            var now = Array.isArray(options.value) ? options.value : [];
+            var before = exclusiveBefore[options.name] || [];
+            var added = now.filter(function (x) { return before.indexOf(x) < 0; });
+            var addedOnly = added.filter(function (x) { return only.indexOf(x) >= 0; });
+            var next = now;
+            if (addedOnly.length) next = [addedOnly[addedOnly.length - 1]];
+            else if (added.length) next = now.filter(function (x) { return only.indexOf(x) < 0; });
+            exclusiveBefore[options.name] = next;
+            if (next.length !== now.length) sender.setValue(options.name, next);
+        });
 
         // Labels may hold line breaks (multi-line REDCap labels); show them, escaping everything else
         survey.onTextMarkdown.add(function (sender, options) {
@@ -216,6 +402,10 @@
         function S() {
             var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
             return n.length ? n.reduce(function (a, b) { return a + b; }, 0) : NaN;
+        }
+        function M() {   // REDCap mean(): mean of the values given, ignoring blanks
+            var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
+            return n.length ? n.reduce(function (a, b) { return a + b; }, 0) / n.length : NaN;
         }
         function IF(c, a, b) { return c ? a : b; }
         function C() {

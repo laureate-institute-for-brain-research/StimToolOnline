@@ -77,6 +77,124 @@
             z-index: 2000;
         }
 
+        /* modern.css 1.8.41 also has no rules for survey-core 1.12's popup scroll container, so a long list
+           (e.g. 195 countries) ran off the screen and could not be scrolled. These are 1.12's own layout rules. */
+        .sv-popup__container {
+            display: flex;
+            flex-direction: column;
+        }
+        .sv-popup__body-content {
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            max-height: 90vh;
+            min-height: 0;
+        }
+        .sv-popup__content {
+            display: flex;
+            flex-direction: column;
+            min-width: 100%;
+            height: 100%;
+            min-height: 0;
+            position: relative;
+        }
+        .sv-popup__scrolling-content {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 0;
+            overflow: auto;
+        }
+        .sv-list__container {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            height: 100%;
+            min-height: 0;
+        }
+        .sv-list {
+            overflow-y: auto;
+        }
+
+        /* The 1.12 dropdown control (typed search, hint, clear button): survey-core 1.12's modern-theme rules,
+           with the page's text colour (.sv-root-modern: modern.css, loaded later, sets display: block) */
+        .sv-root-modern .sv-dropdown {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+        .sv-dropdown input[readonly] {
+            pointer-events: none;
+        }
+        .sv-dropdown__value {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+            min-height: 28px;
+            line-height: 28px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: inherit;
+        }
+        .sv-dropdown__value .sv-string-viewer,
+        .sv-dropdown__hint-prefix span,
+        .sv-dropdown__hint-suffix span {
+            line-height: 28px;
+            word-break: unset;
+        }
+        .sv-dropdown__hint-prefix {
+            flex-shrink: 0;
+            opacity: .5;
+        }
+        .sv-dropdown__hint-suffix {
+            display: flex;
+            opacity: .5;
+        }
+        .sv-dropdown_clean-button {
+            padding: 3px 12px;
+            margin: auto 0;
+        }
+        .sv-dropdown_clean-button-svg {
+            width: 12px;
+            height: 12px;
+        }
+        .sv-root-modern input.sv-dropdown__filter-string-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+            border: none;
+            outline: none;
+            box-shadow: none !important;
+            background-color: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            color: #969696;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            display: inline-block;
+            appearance: none;
+        }
+        .sv-list__empty-text {
+            padding: 8px 16px;
+        }
+        .sv-dropdown__filter-string-input::placeholder {
+            color: #969696;
+            opacity: .7;
+        }
+
+        /* Section headers shown at the size of the question text (WBA, SES) */
+        .canon-section-header {
+            font-size: 1.25em;
+        }
+
     </style>
     <title>Surveys</title>
     <meta charset="utf-8">
@@ -153,7 +271,7 @@
         {
           "type": "html",
           "name": "cos_instructions1",
-          "html": "<div>Thank you for participating in this survey. In the subsequent part of the questionnaire, you will find questions concerning customs and habits in your native country. We would like to know your opinion as to how common or frequent certain ways of social behavior are in your native country. Please read each of the following items carefully and estimate the frequency of these ways of social behavior in your native country by marking the relevant number on the respective scale with a cross. If you think that the behavior mentioned does not occur at all in your native country please select 1. To indicate that the behavior mentioned is very frequent in your native country please select 7. To make it easier for you to answer the questions, the meaning of each scale value has been written below the relevant number. Please answer as spontaneously as possible. There are no correct or wrong answers, we are only interested in your personal opinion. It is not necessary to write down your name; your answers, which will be anonymously evaluated, are only used for scientific purposes.</div>"
+          "html": "<div>Thank you for participating in this survey. In the subsequent part of the questionnaire, you will find questions concerning customs and habits in your native country. We would like to know your opinion as to how common or frequent certain ways of social behavior are in your native country. Please read each of the following items carefully and estimate the frequency of these ways of social behavior in your native country by selecting the appropriate option on the respective scale. If you think that the behavior mentioned does not occur at all in your native country please select 1. To indicate that the behavior mentioned is very frequent in your native country please select 7. To make it easier for you to answer the questions, the meaning of each scale value has been written below the relevant number. Please answer as spontaneously as possible. There are no correct or wrong answers, we are only interested in your personal opinion.</div>"
         },
         {
           "type": "matrix",
@@ -250,7 +368,7 @@
         {
           "type": "html",
           "name": "cos_instructions2",
-          "html": "<div>In the following part of the questionnaire we would like to know how you assess certain ways of social behavior. The questions are similar but not identical to those of the first part. Please read each of the following items carefully and indicate the degree of your approval or disapproval by marking the relevant number on the respective scale with a cross. If you think that the behavior mentioned is very bad please circle 1. To indicate that the behavior mentioned is very good please circle 7. To make it easier for you to answer the questions, the meaning of each scale value has been written below the relevant number. Please answer as spontaneously as possible and according to your own opinion. There are no correct or wrong answers, we are only interested in your personal opinion. It is not necessary to write down your name; your answers, which will be anonymously evaluated, are only used for scientific purposes.</div>"
+          "html": "<div>In the following part of the questionnaire we would like to know how you assess certain ways of social behavior. The questions are similar but not identical to those of the first part. Please read each of the following items carefully and indicate the degree of your approval or disapproval by selecting the appropriate option on the respective scale. If you think that the behavior mentioned is very bad please select 1. To indicate that the behavior mentioned is very good please select 7. To make it easier for you to answer the questions, the meaning of each scale value has been written below the relevant number. Please answer as spontaneously as possible and according to your own opinion. There are no correct or wrong answers, we are only interested in your personal opinion.</div>"
         },
         {
           "type": "matrix",
@@ -306,7 +424,7 @@
             },
             {
               "value": "cos_18",
-              "text": "18. What do you think if someone taking the advice of friends on how to spend his or her money? I think this is..."
+              "text": "18. What do you think of someone taking the advice of friends on how to spend his or her money? I think this is..."
             },
             {
               "value": "cos_19",
@@ -354,6 +472,39 @@
 
         window.survey = new Survey.Model(json);
 
+        // REDCap autocomplete dropdowns (long lists such as countries): no options are listed until a few
+        // letters are typed; then the options containing them are listed.
+        var AUTOCOMPLETE = [];
+        var AUTOCOMPLETE_MIN_LETTERS = 2;
+        survey.onChoicesSearch.add(function (sender, options) {
+            if (AUTOCOMPLETE.indexOf(options.question.name) < 0) return;
+            var tooShort = (options.filter || '').trim().length < AUTOCOMPLETE_MIN_LETTERS;
+            if (tooShort) options.filteredChoices = [];
+            var list = options.question.dropdownListModel && options.question.dropdownListModel.listModel;
+            if (list) {
+                var message = tooShort ? 'Type at least ' + AUTOCOMPLETE_MIN_LETTERS + ' letters to see matching options' : 'No matching options';
+                Object.defineProperty(list, 'emptyMessage', { configurable: true, get: function () { return message; } });
+            }
+        });
+
+        // Checkbox options that cannot be combined with others (e.g. "Don't know", "Prefer not to answer"): ticking
+        // one of them clears the other options; ticking another option clears it.
+        var EXCLUSIVE = {};
+        var exclusiveBefore = {};
+        survey.onValueChanged.add(function (sender, options) {
+            var only = EXCLUSIVE[options.name];
+            if (!only) return;
+            var now = Array.isArray(options.value) ? options.value : [];
+            var before = exclusiveBefore[options.name] || [];
+            var added = now.filter(function (x) { return before.indexOf(x) < 0; });
+            var addedOnly = added.filter(function (x) { return only.indexOf(x) >= 0; });
+            var next = now;
+            if (addedOnly.length) next = [addedOnly[addedOnly.length - 1]];
+            else if (added.length) next = now.filter(function (x) { return only.indexOf(x) < 0; });
+            exclusiveBefore[options.name] = next;
+            if (next.length !== now.length) sender.setValue(options.name, next);
+        });
+
         // Labels may hold line breaks (multi-line REDCap labels); show them, escaping everything else
         survey.onTextMarkdown.add(function (sender, options) {
             if (options.text.indexOf('\n') < 0) return;
@@ -375,6 +526,10 @@
         function S() {
             var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
             return n.length ? n.reduce(function (a, b) { return a + b; }, 0) : NaN;
+        }
+        function M() {   // REDCap mean(): mean of the values given, ignoring blanks
+            var n = Array.prototype.filter.call(arguments, function (x) { return typeof x === 'number' && !isNaN(x); });
+            return n.length ? n.reduce(function (a, b) { return a + b; }, 0) / n.length : NaN;
         }
         function IF(c, a, b) { return c ? a : b; }
         function C() {
