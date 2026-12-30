@@ -1,5 +1,5 @@
 {
-    "name": "CANON_Prolific T2",
+    "name": "CANON_Prolific_A2_PM1_FEMALE T2",
     "order": [
         "/?index=0&survey=canon_bfi",
         "/?index=1&survey=canon_teps",
@@ -19,14 +19,14 @@
         "/?index=15&survey=canon_ctq",
         "/?index=16&survey=canon_dast10",
         "/?index=17&survey=canon_sss",
-        "/?index=18&task=canon_set&run=PRAC&letter=A&outlist=1&probmap=CURRENT",
-        "/?index=19&task=canon_slider&run=PRE-SET&letter=A&outlist=1&probmap=CURRENT",
-        "/?index=20&task=canon_set&run=MAIN&letter=A&outlist=1&probmap=CURRENT",
-        "/?index=21&task=canon_slider&run=POST-SET&letter=A&outlist=1&probmap=CURRENT",
+        "/?index=18&task=canon_set&run=PRAC&letter=A&outlist=2&probmap=CURRENT",
+        "/?index=19&task=canon_slider&run=PRE-SET&letter=A&outlist=2&probmap=CURRENT",
+        "/?index=20&task=canon_set&run=MAIN&letter=A&outlist=2&probmap=CURRENT",
+        "/?index=21&task=canon_slider&run=POST-SET&letter=A&outlist=2&probmap=CURRENT",
         "/?index=22&survey=canon_mcq9",
         "/?index=23&survey=canon_mrpq",
-        "/prolific/complete.html?cc=CRYNW85J"
+        "/prolific/complete?"
     ],
     "fullscreen": true,
-    "text_html": "<p>CANON Prolific Day 2, in this order:</p><ol><li>V2-Surveys (without MCQ-9 and MRPQ)</li><li>SET (practice, ratings, main, ratings)</li><li>MCQ-9</li><li>MRPQ</li></ol>"
+    "text_html": "<p>CANON Prolific project A2_PM1_FEMALE. Schedule letter <b>A</b>, PST outcome list <b>2</b>, PST probability map <b>PM1</b> (CURRENT).</p><p>Day 2: V2-Surveys, SET with ratings, MCQ-9, MRPQ.</p>"
 }

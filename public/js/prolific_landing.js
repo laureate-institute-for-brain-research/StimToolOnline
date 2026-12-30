@@ -1,17 +1,20 @@
 /**
  * Entry page for CANON participants arriving from Prolific (public/prolific/index.html).
- *   /prolific/?day=1&PROLIFIC_PID={{%PROLIFIC_PID%}}   Day 1: study CANON_Prolific, session T1
- *   /prolific/?day=2&PROLIFIC_PID={{%PROLIFIC_PID%}}   Day 2: study CANON_Prolific, session T2
+ *   /prolific/?project=A1_PM1_MALE&day=1&PROLIFIC_PID={{%PROLIFIC_PID%}}
+ * project: schedule, probability map and sex (the 24 projects are listed in prolific_projects.csv);
+ *   the study is CANON_Prolific_<project>.
+ * day: 1 = session T1, 2 = session T2.
  * The Prolific ID is the subject ID on both days. Begin creates the session (/adduser) and goes to
- * /link, which walks public/study/CANON_Prolific_<session>.json.
+ * /link, which walks public/study/<study>_<session>.json.
  * /adduser returns a link only when it creates the row, so this browser remembers it (same storage
  * key as canon_landing.js); reopening the Prolific link here returns to the same session.
  */
 (function () {
-  var STUDY = 'CANON_Prolific'
+  var PROJECT = /^[AB][12]_PM[123]_(MALE|FEMALE)$/
   var SESSIONS = { 1: 'T1', 2: 'T2' }
   var params = new URLSearchParams(window.location.search)
   var day = params.get('day')
+  var project = params.get('project') || ''
   var pid = (params.get('PROLIFIC_PID') || '').trim()
   var beginButton = document.getElementById('begin')
 
@@ -20,12 +23,12 @@
   }
 
   // Prolific IDs are 24 hex characters; this also catches a {{%PROLIFIC_PID%}} that was not filled in
-  if (!Object.prototype.hasOwnProperty.call(SESSIONS, day) || !/^[0-9a-f]{24}$/i.test(pid)) {
+  if (!Object.prototype.hasOwnProperty.call(SESSIONS, day) || !PROJECT.test(project) || !/^[0-9a-f]{24}$/i.test(pid)) {
     showMessage('This link is incomplete. Please open the study again from Prolific. If you still see this message, contact us through Prolific.')
     return
   }
 
-  var values = { subject: pid, study: STUDY, session: SESSIONS[day] }
+  var values = { subject: pid, study: 'CANON_Prolific_' + project, session: SESSIONS[day] }
   var storeName = 'stimtool_link:' + JSON.stringify([values.subject, values.study, values.session])
 
   function savedLink () {

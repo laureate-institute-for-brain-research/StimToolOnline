@@ -140,6 +140,7 @@ app.get('/api/keys/google-calendar', function (req, res) {
 
 var stimToolAPiRoute = require('./stimtoolapi.js')(app)
 var authRoute = require('./routes/auth.js')(app)
+require('./prolificprojects.js').registerProlificRoutes(app) // before api.js, as for canonRoute
 var canonRoute = require('./canonapi.js')(app) // before api.js, which ends with a catch-all route
 var apiRoute = require('./api.js')(app)
 
